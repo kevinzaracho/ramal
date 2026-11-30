@@ -33,11 +33,6 @@ struct DiffView: View {
             .navigationTitle(target.fileName)
             .navigationSubtitle(target.subtitle)
             .toolbar {
-                ToolbarItem(placement: .status) {
-                    if let diff {
-                        LineCountsView(additions: diff.additions, deletions: diff.deletions)
-                    }
-                }
                 ToolbarItemGroup(placement: .primaryAction) {
                     Toggle(isOn: $wrapLines) {
                         Label("Ajustar líneas", systemImage: "text.word.spacing")
@@ -109,6 +104,9 @@ struct DiffView: View {
             .lineLimit(1)
             .truncationMode(.head)
             Spacer()
+            if let diff, diff.additions > 0 || diff.deletions > 0 {
+                LineCountsView(additions: diff.additions, deletions: diff.deletions)
+            }
             Text(fileStatus.label)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(fileStatus.color)
