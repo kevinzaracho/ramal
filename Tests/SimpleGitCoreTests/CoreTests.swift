@@ -185,3 +185,55 @@ struct ParsingTests {
         #expect(FileDiff.parse(Data("diff --git a/i b/i\nBinary files a/i and b/i differ\n".utf8)).isBinary)
     }
 }
+
+@Suite("Cambios en disco")
+struct RepoChangeClassifierTests {
+    /// Un repo de mentira en una carpeta temporal, más un symlink que apunta a ella.
+    private func makeRepo() throws -> (real: String, viaLink: String) {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("simplegit-tests-\(UUID().uuidString)")
+        let repo = base.appendingPathComponent("Repo")
+        try FileManager.default.createDirectory(at: repo.appendingPathComponent(".git/refs/heads"),
+                                                withIntermediateDirectories: true)
+        let link = base.appendingPathComponent("enlace")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: repo)
+        return (RepoChangeClassifier.realPath(repo.path), link.path)
+    }
+
+    @Test("Git dice una ruta con symlink y FSEvents la real (/tmp → /private/tmp)")
+    func symlinkedRepository() throws {
+        let (real, viaLink) = try makeRepo()
+        let classifier = RepoChangeClassifier(gitDirectories: [viaLink + "/.git"])
+        #expect(classifier.classify([real + "/.git/refs/heads/dev"]) == .repository)
+        #expect(classifier.classify([real + "/.git/COMMIT_EDITMSG"]) == .repository)
+        #expect(classifier.classify([real + "/src/app.ts"]) == .workingTree)
+    }
+
+    @Test("La carpeta temporal del sistema también pasa por un symlink (/var → /private/var)")
+    func privatePrefix() throws {
+        let (real, _) = try makeRepo()
+        #expect(real.hasPrefix("/private/"))
+        let withoutPrivate = String(real.dropFirst("/private".count))
+        let classifier = RepoChangeClassifier(gitDirectories: [withoutPrivate + "/.git"])
+        #expect(classifier.classify([real + "/.git/HEAD"]) == .repository)
+    }
+
+    @Test("Mayúsculas distintas a las del disco")
+    func caseInsensitive() throws {
+        let (real, _) = try makeRepo()
+        let classifier = RepoChangeClassifier(gitDirectories: [real.replacingOccurrences(of: "/Repo", with: "/repo") + "/.git"])
+        #expect(classifier.classify([real + "/.git/refs/heads/dev"]) == .repository)
+    }
+
+    @Test("Lo que no cambia nada visible no recarga")
+    func noise() throws {
+        let (real, _) = try makeRepo()
+        let classifier = RepoChangeClassifier(gitDirectories: [real + "/.git"])
+        let git = real + "/.git/"
+        #expect(classifier.classify([git + "objects/d1/abc", git + "index.lock", git + "logs/HEAD",
+                                     git + "worktrees/otro/index"]) == nil)
+        #expect(classifier.classify([real + "/node_modules/x/index.js", real + "/sub/.git/HEAD"]) == nil)
+        // Un commit real: entre el ruido viene la rama.
+        #expect(classifier.classify([git + "objects/d1/abc", git + "index.lock", git + "refs/heads/dev"]) == .repository)
+    }
+}

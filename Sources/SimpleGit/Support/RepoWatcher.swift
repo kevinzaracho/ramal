@@ -1,26 +1,25 @@
 import CoreServices
 import Foundation
+import SimpleGitCore
 
 /// Mira con FSEvents la carpeta del repo y la de `.git`, y avisa qué cambió.
 final class RepoWatcher {
-    enum Change {
-        /// Cambió algo en `.git` (HEAD, ramas, index, fetch): hay que recargar todo.
-        case repository
-        /// Cambió un archivo del working tree: alcanza con `git status`.
-        case workingTree
-    }
+    typealias Change = RepoChangeClassifier.Change
 
-    private let gitPaths: [String]
+    private let classifier: RepoChangeClassifier
     private let onChange: (Change) -> Void
     nonisolated(unsafe) private var stream: FSEventStreamRef?
 
     init(root: URL, gitDirs: [URL], onChange: @escaping (Change) -> Void) {
-        self.gitPaths = gitDirs.map { $0.standardizedFileURL.path + "/" }
+        classifier = RepoChangeClassifier(gitDirectories: gitDirs.map(\.path))
         self.onChange = onChange
 
-        var paths = [root.standardizedFileURL.path]
-        for dir in gitDirs where !dir.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path + "/") {
-            paths.append(dir.standardizedFileURL.path)
+        // Rutas reales: FSEvents avisa con esas, y así no se mira dos veces la misma carpeta.
+        let rootPath = RepoChangeClassifier.realPath(root.path)
+        var paths = [rootPath]
+        for dir in classifier.gitDirectories
+        where !dir.lowercased().hasPrefix(rootPath.lowercased() + "/") && !paths.contains(dir) {
+            paths.append(dir)
         }
 
         var context = FSEventStreamContext(
@@ -28,13 +27,13 @@ final class RepoWatcher {
             info: Unmanaged.passUnretained(self).toOpaque(),
             retain: nil, release: nil, copyDescription: nil)
 
-        let callback: FSEventStreamCallback = { _, info, count, eventPaths, _, _ in
+        let callback: FSEventStreamCallback = { _, info, _, eventPaths, _, _ in
             guard let info else { return }
             let watcher = Unmanaged<RepoWatcher>.fromOpaque(info).takeUnretainedValue()
             let cfPaths = Unmanaged<CFArray>.fromOpaque(eventPaths).takeUnretainedValue()
             let changed = (cfPaths as? [String]) ?? []
             MainActor.assumeIsolated {
-                watcher.handle(changed)
+                if let change = watcher.classifier.classify(changed) { watcher.onChange(change) }
             }
         }
 
@@ -47,26 +46,6 @@ final class RepoWatcher {
             FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)
             FSEventStreamStart(stream)
         }
-    }
-
-    private func handle(_ paths: [String]) {
-        var repository = false
-        var workingTree = false
-        for path in paths {
-            if let gitPath = gitPaths.first(where: { path.hasPrefix($0) || path + "/" == $0 }) {
-                let relative = path.dropFirst(min(gitPath.count, path.count))
-                // Objetos y locks cambian todo el tiempo y no dicen nada por sí solos.
-                if relative.hasPrefix("objects/") || relative.hasSuffix(".lock") || relative.hasPrefix("logs/") {
-                    continue
-                }
-                repository = true
-            } else if path.contains("/node_modules/") || path.contains("/.git/") {
-                continue
-            } else {
-                workingTree = true
-            }
-        }
-        if repository { onChange(.repository) } else if workingTree { onChange(.workingTree) }
     }
 
     func stop() {

@@ -130,7 +130,10 @@ struct CommitRowView: View {
                             .layoutPriority(1)
                     }
                     if showDate && density == .compact {
-                        Text(DateText.short(commit.date))
+                        // Se redibuja cada minuto, así «3 min» no queda congelado.
+                        TimelineView(.everyMinute) { context in
+                            Text(DateText.short(commit.date, now: context.date))
+                        }
                             .font(.system(size: 11))
                             .monospacedDigit()
                             .foregroundStyle(.tertiary)
@@ -141,7 +144,9 @@ struct CommitRowView: View {
                     HStack(spacing: 4) {
                         Text(commit.authorName)
                         Text("·")
-                        Text(DateText.relative(commit.date))
+                        TimelineView(.everyMinute) { context in
+                            Text(DateText.relative(commit.date, now: context.date))
+                        }
                         Spacer(minLength: 0)
                         Text(commit.shortHash)
                             .font(.system(size: 10.5, design: .monospaced))
