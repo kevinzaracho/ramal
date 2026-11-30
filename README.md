@@ -9,23 +9,30 @@ cambios sin confirmar, la tarjeta con el detalle de cada commit y fetch / pull /
 ## Instalar
 
 ```bash
+make cert      # una sola vez: el certificado local de firma (ver abajo)
 make install
 ```
 
-Compila, arma `SimpleGit.app` y la copia a `/Applications` (si estaba abierta, la cierra antes).
-Para probarla sin instalarla: `make run`.
+`make install` compila, arma `SimpleGit.app` y la copia a `/Applications` (si estaba abierta, la
+cierra antes). Para probarla sin instalarla: `make run`.
 
 **No hace falta Xcode**, alcanzan las Command Line Tools (`xcode-select --install`).
 Necesita macOS 26 o más nuevo.
 
-### La primera vez que abre un repo del Escritorio
+### Permisos y firma
 
-macOS pregunta si SimpleGit puede acceder a la carpeta Escritorio (o Documentos, o un disco externo).
-Hay que tocar **Permitir**: sin eso git no puede leer el repo y la ventana se queda en «Abriendo…».
-
-La app se firma «ad hoc» (sin cuenta de desarrollador), así que **cada vez que la volvés a compilar
-macOS la ve como una app nueva y vuelve a preguntar**. Si algún día dijiste que no, se arregla en
+La primera vez que abre un repo del Escritorio (o Documentos, o un disco externo), macOS pregunta
+si SimpleGit puede acceder a la carpeta. Hay que tocar **Permitir**: sin eso git no puede leer el
+repo y la ventana se queda en «Abriendo…». Si algún día dijiste que no, se arregla en
 Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas → SimpleGit.
+
+macOS recuerda ese permiso según la firma de la app. `make cert` crea un certificado propio,
+«SimpleGit (firma local)», en el llavero de inicio de sesión, y `scripts/build-app.sh` firma
+siempre con él: cada build nueva es la misma app para macOS y el permiso queda. Sin el
+certificado se firma «ad hoc», que funciona igual pero **cada build vuelve a pedir permiso**.
+
+El certificado solo lo conoce esta Mac y no sirve para distribuir la app. Para borrarlo:
+Acceso a Llaveros → Inicio de sesión → Mis certificados → «SimpleGit (firma local)».
 
 ## Qué hace
 
@@ -81,7 +88,8 @@ Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas → Simpl
 ## Compilar a mano
 
 ```bash
-make app     # build/SimpleGit.app
+make app     # build/SimpleGit.app (el número de build es la cantidad de commits)
+make cert    # crea el certificado local de firma (una vez)
 make test    # tests del núcleo (Swift Testing)
 make icon    # vuelve a dibujar el ícono (scripts/make-icon.swift)
 make clean

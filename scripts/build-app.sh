@@ -30,9 +30,22 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/SimpleGit" "$APP/Contents/MacOS/SimpleGit"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# Número de build = cantidad de commits (se ve en «Acerca de SimpleGit»).
+if BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null)"; then
+    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$APP/Contents/Info.plist"
+fi
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
-# Firma local ("ad hoc"): alcanza para correrla en esta Mac.
-codesign --force --sign - --timestamp=none "$APP" >/dev/null
-echo "✓ Listo: $APP"
+# Firma: con el certificado local si está (scripts/make-signing-cert.sh, o `make cert`), así
+# macOS reconoce cada build como la misma app y no vuelve a pedir permiso para el Escritorio.
+# Si no está, firma «ad hoc»: corre igual, pero cada build pide los permisos de nuevo.
+SIGN_NAME="SimpleGit (firma local)"
+IDENTITY="$(security find-certificate -c "$SIGN_NAME" -Z 2>/dev/null | awk '/^SHA-1 hash:/ { print $3; exit }')"
+if [[ -n "$IDENTITY" ]]; then
+    codesign --force --sign "$IDENTITY" --timestamp=none "$APP" >/dev/null
+    echo "✓ Listo: $APP (firmada con «$SIGN_NAME»)"
+else
+    codesign --force --sign - --timestamp=none "$APP" >/dev/null
+    echo "✓ Listo: $APP (firma ad hoc; con \`make cert\` macOS deja de pedir permisos en cada build)"
+fi
