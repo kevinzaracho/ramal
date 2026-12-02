@@ -4,7 +4,9 @@ El grafo de commits de VS Code (Control de código fuente → Graph), como app n
 Una ventana angosta para tener abierta al costado del monitor: carriles de colores, ramas y tags,
 cambios sin confirmar, la tarjeta con el detalle de cada commit y fetch / pull / push.
 
-![SimpleGit con un repo de prueba](docs/captura.jpg)
+<p align="center">
+  <img src="docs/captura.png" width="760" alt="SimpleGit con un repo de ejemplo: el grafo con ramas, merges y autores, los cambios sin confirmar desplegados y la tarjeta de un commit">
+</p>
 
 ## Instalar
 
