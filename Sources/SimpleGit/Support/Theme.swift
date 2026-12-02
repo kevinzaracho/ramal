@@ -9,6 +9,7 @@ enum Prefs {
     static let order = "graphOrder"
     static let density = "rowDensity"
     static let showDates = "showDates"
+    static let showAuthors = "showAuthors"
     static let pageSize = "pageSize"
     static let autoFetch = "autoFetchMinutes"
     static let alwaysOnTop = "alwaysOnTop"
@@ -48,7 +49,19 @@ enum LanePalette {
     static var count: Int { specs.count }
 
     static func color(_ index: Int) -> Color {
-        colors[((index % colors.count) + colors.count) % colors.count]
+        colors[wrap(index)]
+    }
+
+    /// La versión intensa del color (la de modo claro) en los dos modos: para rellenos con
+    /// texto blanco encima, que con los tonos claros del modo oscuro no se leería.
+    static func deep(_ index: Int) -> Color {
+        deepColors[wrap(index)]
+    }
+
+    private static let deepColors: [Color] = specs.map { Color(nsColor: NSColor(hex: $0.0)) }
+
+    private static func wrap(_ index: Int) -> Int {
+        ((index % specs.count) + specs.count) % specs.count
     }
 
     nonisolated static func dynamicColor(light: UInt32, dark: UInt32) -> NSColor {
@@ -56,6 +69,20 @@ enum LanePalette {
             let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             return NSColor(hex: isDark ? dark : light)
         }
+    }
+}
+
+/// Cada autor con su color (siempre el mismo, sale del mail) y sus iniciales.
+enum AuthorStyle {
+    static func colorIndex(name: String, email: String) -> Int {
+        let key = (email.isEmpty ? name : email).lowercased()
+        let hash = key.unicodeScalars.reduce(5381) { ($0 &* 33) &+ Int($1.value) }
+        return Int(hash.magnitude % UInt(LanePalette.count))
+    }
+
+    static func initials(_ name: String, max: Int = 2) -> String {
+        let letters = name.split(separator: " ").prefix(max).compactMap(\.first).map(String.init).joined()
+        return letters.isEmpty ? "?" : letters.uppercased()
     }
 }
 

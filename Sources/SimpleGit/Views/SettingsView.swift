@@ -5,6 +5,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.order) private var order = LogOrder.topological.rawValue
     @AppStorage(Prefs.density) private var density = RowDensity.compact.rawValue
     @AppStorage(Prefs.showDates) private var showDates = true
+    @AppStorage(Prefs.showAuthors) private var showAuthors = true
     @AppStorage(Prefs.hoverCards) private var hoverCards = true
     @AppStorage(Prefs.pageSize) private var pageSize = 400
     @AppStorage(Prefs.alwaysOnTop) private var alwaysOnTop = false
@@ -23,6 +24,7 @@ struct SettingsView: View {
                     ForEach(RowDensity.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+                Toggle("Mostrar quién hizo cada commit", isOn: $showAuthors)
                 Toggle("Mostrar hace cuánto es cada commit", isOn: $showDates)
                     .disabled(density == RowDensity.comfortable.rawValue)
                 Toggle("Tarjeta con el detalle al pasar el mouse", isOn: $hoverCards)

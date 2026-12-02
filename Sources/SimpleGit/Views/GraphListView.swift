@@ -7,6 +7,7 @@ struct GraphListView: View {
 
     @AppStorage(Prefs.density) private var densityRaw = RowDensity.compact.rawValue
     @AppStorage(Prefs.showDates) private var showDates = true
+    @AppStorage(Prefs.showAuthors) private var showAuthors = true
     @AppStorage(Prefs.hoverCards) private var hoverCards = true
     @Environment(\.openWindow) private var openWindow
     @FocusState private var isFocused: Bool
@@ -95,6 +96,7 @@ struct GraphListView: View {
                 isFocused: isFocused,
                 density: density,
                 showDate: showDates,
+                showAuthor: showAuthors,
                 onHoverChange: { inside, location in
                     hoverChanged(commit: commit, color: color, inside: inside, location: location)
                 })

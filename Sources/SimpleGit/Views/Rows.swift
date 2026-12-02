@@ -110,6 +110,7 @@ struct CommitRowView: View {
     let isFocused: Bool
     let density: RowDensity
     let showDate: Bool
+    let showAuthor: Bool
     let onHoverChange: (Bool, CGPoint?) -> Void
 
     @State private var isHovered = false
@@ -139,9 +140,16 @@ struct CommitRowView: View {
                             .foregroundStyle(.tertiary)
                             .fixedSize()
                     }
+                    if showAuthor && density == .compact {
+                        AuthorAvatar(name: commit.authorName, email: commit.authorEmail, size: 18)
+                            .help(commit.authorName)
+                    }
                 }
                 if density == .comfortable {
                     HStack(spacing: 4) {
+                        if showAuthor {
+                            AuthorAvatar(name: commit.authorName, email: commit.authorEmail, size: 15)
+                        }
                         Text(commit.authorName)
                         Text("·")
                         TimelineView(.everyMinute) { context in

@@ -139,8 +139,7 @@ struct CommitCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 9) {
-                AuthorAvatar(name: commit.authorName, email: commit.authorEmail)
-                    .frame(width: 28, height: 28)
+                AuthorAvatar(name: commit.authorName, email: commit.authorEmail, size: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(commit.authorName)
                         .font(.system(size: 13, weight: .semibold))
@@ -246,29 +245,28 @@ struct CommitCard: View {
     }
 }
 
-/// Iniciales sobre un color que sale del mail (siempre el mismo para la misma persona).
+/// Iniciales sobre el color del autor (siempre el mismo para la misma persona).
+/// El relleno es el tono intenso en los dos modos, así las letras blancas se leen también en oscuro.
 struct AuthorAvatar: View {
     let name: String
     let email: String
+    var size: CGFloat = 28
 
     var body: some View {
-        let colorIndex = abs(email.lowercased().unicodeScalars.reduce(5381) { ($0 &* 33) &+ Int($1.value) })
-        let tint = LanePalette.color(colorIndex)
+        let tint = LanePalette.deep(AuthorStyle.colorIndex(name: name, email: email))
+        let letters = AuthorStyle.initials(name)
         Circle()
             .fill(tint.gradient)
             .overlay {
-                Text(initials)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                Text(letters)
+                    .font(.system(size: size * (letters.count > 1 ? 0.42 : 0.56), weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 0.5, y: 0.5)
             }
-    }
-
-    private var initials: String {
-        let parts = name.split(separator: " ").prefix(2)
-        let letters = parts.compactMap(\.first).map(String.init).joined()
-        return letters.isEmpty ? "?" : letters.uppercased()
+            .frame(width: size, height: size)
     }
 }
+
 
 /// Acomoda las vistas en filas y salta de línea cuando no entran.
 struct FlowLayout: Layout {
