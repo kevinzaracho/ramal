@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
-import SimpleGitCore
+import RamalCore
 
 // MARK: - Preferencias
 

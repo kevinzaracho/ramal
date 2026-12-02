@@ -2,11 +2,11 @@ import AppKit
 import SwiftUI
 
 @main
-struct SimpleGitApp: App {
+struct RamalApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        WindowGroup("SimpleGit", id: "main") {
+        WindowGroup("Ramal", id: "main") {
             ContentView()
         }
         .defaultSize(width: 420, height: 940)

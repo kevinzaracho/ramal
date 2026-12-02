@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// La tarjeta que aparece al dejar el mouse sobre un commit (como el tooltip del grafo de VS Code).
 /// Vive en un panel propio que no roba el foco, así la lista sigue respondiendo al teclado.

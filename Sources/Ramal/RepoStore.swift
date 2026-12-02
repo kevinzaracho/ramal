@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// Qué ramas se muestran en el grafo.
 enum BranchFilter: Hashable {

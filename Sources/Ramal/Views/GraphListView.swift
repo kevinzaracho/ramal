@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 struct GraphListView: View {
     @Bindable var store: RepoStore

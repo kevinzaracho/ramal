@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// Qué diff mostrar en una ventana. Es `Codable` para que SwiftUI pueda restaurar la ventana.
 struct DiffTarget: Codable, Hashable {

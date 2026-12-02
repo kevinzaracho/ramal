@@ -1,5 +1,5 @@
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// Qué dibujar en la columna del grafo de una fila.
 enum GraphCellContent {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SimpleGitCore
+@testable import RamalCore
 
 private func commit(_ id: String, _ parents: [String] = []) -> Commit {
     Commit(id: id, parents: parents, authorName: "A", authorEmail: "a@a", date: .now,
@@ -191,7 +191,7 @@ struct RepoChangeClassifierTests {
     /// Un repo de mentira en una carpeta temporal, más un symlink que apunta a ella.
     private func makeRepo() throws -> (real: String, viaLink: String) {
         let base = FileManager.default.temporaryDirectory
-            .appendingPathComponent("simplegit-tests-\(UUID().uuidString)")
+            .appendingPathComponent("ramal-tests-\(UUID().uuidString)")
         let repo = base.appendingPathComponent("Repo")
         try FileManager.default.createDirectory(at: repo.appendingPathComponent(".git/refs/heads"),
                                                 withIntermediateDirectories: true)

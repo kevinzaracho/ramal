@@ -5,10 +5,10 @@
 # para leer el Escritorio. Firmando siempre con el mismo certificado, macOS la reconoce
 # y el permiso queda. El certificado no sirve para nada más: solo esta Mac lo conoce.
 #
-# Para borrarlo: Acceso a Llaveros → Inicio de sesión → Mis certificados → «SimpleGit (firma local)».
+# Para borrarlo: Acceso a Llaveros → Inicio de sesión → Mis certificados → «Ramal (firma local)».
 set -euo pipefail
 
-NAME="SimpleGit (firma local)"
+NAME="Ramal (firma local)"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 
 if security find-certificate -c "$NAME" "$KEYCHAIN" >/dev/null 2>&1; then

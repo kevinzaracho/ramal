@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// La ventana con un repo abierto: grafo, barra de herramientas y barra de estado.
 struct RepoView: View {

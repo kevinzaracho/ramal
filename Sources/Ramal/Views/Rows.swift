@@ -1,5 +1,5 @@
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// Fondo de una fila: selección y hover, con esquinas redondeadas como en una barra lateral.
 struct RowHighlight: View {

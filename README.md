@@ -1,11 +1,13 @@
-# SimpleGit
+# Ramal
 
 El grafo de commits de VS Code (Control de código fuente → Graph), como app nativa de macOS.
 Una ventana angosta para tener abierta al costado del monitor: carriles de colores, ramas y tags,
 cambios sin confirmar, la tarjeta con el detalle de cada commit y fetch / pull / push.
 
+*Ramal*, como los del tren: la vía que se abre de la línea principal, igual que una rama en git.
+
 <p align="center">
-  <img src="docs/captura.png" width="760" alt="SimpleGit con un repo de ejemplo: el grafo con ramas, merges y autores, los cambios sin confirmar desplegados y la tarjeta de un commit">
+  <img src="docs/captura.png" width="760" alt="Ramal con un repo de ejemplo: el grafo con ramas, merges y autores, los cambios sin confirmar desplegados y la tarjeta de un commit">
 </p>
 
 ## Instalar
@@ -15,7 +17,7 @@ make cert      # una sola vez: el certificado local de firma (ver abajo)
 make install
 ```
 
-`make install` compila, arma `SimpleGit.app` y la copia a `/Applications` (si estaba abierta, la
+`make install` compila, arma `Ramal.app` y la copia a `/Applications` (si estaba abierta, la
 cierra antes). Para probarla sin instalarla: `make run`.
 
 **No hace falta Xcode**, alcanzan las Command Line Tools (`xcode-select --install`).
@@ -24,17 +26,17 @@ Necesita macOS 26 o más nuevo.
 ### Permisos y firma
 
 La primera vez que abre un repo del Escritorio (o Documentos, o un disco externo), macOS pregunta
-si SimpleGit puede acceder a la carpeta. Hay que tocar **Permitir**: sin eso git no puede leer el
+si Ramal puede acceder a la carpeta. Hay que tocar **Permitir**: sin eso git no puede leer el
 repo y la ventana se queda en «Abriendo…». Si algún día dijiste que no, se arregla en
-Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas → SimpleGit.
+Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas → Ramal.
 
 macOS recuerda ese permiso según la firma de la app. `make cert` crea un certificado propio,
-«SimpleGit (firma local)», en el llavero de inicio de sesión, y `scripts/build-app.sh` firma
+«Ramal (firma local)», en el llavero de inicio de sesión, y `scripts/build-app.sh` firma
 siempre con él: cada build nueva es la misma app para macOS y el permiso queda. Sin el
 certificado se firma «ad hoc», que funciona igual pero **cada build vuelve a pedir permiso**.
 
 El certificado solo lo conoce esta Mac y no sirve para distribuir la app. Para borrarlo:
-Acceso a Llaveros → Inicio de sesión → Mis certificados → «SimpleGit (firma local)».
+Acceso a Llaveros → Inicio de sesión → Mis certificados → «Ramal (firma local)».
 
 ## Qué hace
 
@@ -90,7 +92,7 @@ Acceso a Llaveros → Inicio de sesión → Mis certificados → «SimpleGit (fi
 ## Compilar a mano
 
 ```bash
-make app     # build/SimpleGit.app (el número de build es la cantidad de commits)
+make app     # build/Ramal.app (el número de build es la cantidad de commits)
 make cert    # crea el certificado local de firma (una vez)
 make test    # tests del núcleo (Swift Testing)
 make icon    # vuelve a dibujar el ícono (scripts/make-icon.swift)
@@ -100,11 +102,11 @@ make clean
 Es un paquete de SwiftPM, sin proyecto de Xcode:
 
 ```
-Sources/SimpleGitCore/   lo que no es interfaz: correr git, leer su salida, calcular el grafo
-Sources/SimpleGit/       la app (SwiftUI + un poco de AppKit)
-Tests/                   tests del núcleo
-Resources/               Info.plist e ícono
-scripts/                 armar el .app y el ícono
+Sources/RamalCore/   lo que no es interfaz: correr git, leer su salida, calcular el grafo
+Sources/Ramal/       la app (SwiftUI + un poco de AppKit)
+Tests/               tests del núcleo
+Resources/           Info.plist e ícono
+scripts/             armar el .app y el ícono
 ```
 
 ### Sobre el SDK

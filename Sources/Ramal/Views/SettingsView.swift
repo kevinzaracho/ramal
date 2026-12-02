@@ -1,5 +1,5 @@
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 struct SettingsView: View {
     @AppStorage(Prefs.order) private var order = LogOrder.topological.rawValue

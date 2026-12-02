@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SimpleGitCore
+import RamalCore
 
 /// Raíz de cada ventana: abre el repo guardado o muestra la bienvenida.
 struct ContentView: View {
@@ -43,7 +43,7 @@ struct ContentView: View {
             window = newWindow
             // La primera ventana recuerda dónde la dejaste, aunque macOS no restaure ventanas al abrir.
             if newWindow.frameAutosaveName.isEmpty {
-                newWindow.setFrameAutosaveName("SimpleGitMainWindow")
+                newWindow.setFrameAutosaveName("RamalMainWindow")
             }
             store?.window = newWindow
             WindowPrefs.apply(to: newWindow, alwaysOnTop: alwaysOnTop, allSpaces: allSpaces)
@@ -135,7 +135,7 @@ private struct OpeningView: View {
                 VStack(spacing: 6) {
                     Text("Abriendo «\((path as NSString).lastPathComponent)»…")
                         .font(.system(size: 13, weight: .medium))
-                    Text("Si macOS pregunta si SimpleGit puede acceder a la carpeta, tocá «Permitir».")
+                    Text("Si macOS pregunta si Ramal puede acceder a la carpeta, tocá «Permitir».")
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -174,7 +174,7 @@ struct WelcomeView: View {
                 .resizable()
                 .frame(width: 84, height: 84)
             VStack(spacing: 4) {
-                Text("SimpleGit")
+                Text("Ramal")
                     .font(.system(size: 20, weight: .semibold))
                 Text("Abrí un repositorio para ver su historia")
                     .font(.system(size: 12.5))

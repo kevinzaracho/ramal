@@ -1,6 +1,6 @@
 import CoreServices
 import Foundation
-import SimpleGitCore
+import RamalCore
 
 /// Mira con FSEvents la carpeta del repo y la de `.git`, y avisa qué cambió.
 final class RepoWatcher {

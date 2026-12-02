@@ -2,20 +2,20 @@
 import PackageDescription
 
 let package = Package(
-    name: "SimpleGit",
+    name: "Ramal",
     platforms: [.macOS("26.0")],
     products: [
-        .executable(name: "SimpleGit", targets: ["SimpleGit"]),
+        .executable(name: "Ramal", targets: ["Ramal"]),
     ],
     targets: [
         // Git, parsing y layout del grafo: sin UI, testeable.
-        .target(name: "SimpleGitCore"),
+        .target(name: "RamalCore"),
         // La app (SwiftUI + AppKit). Todo en el MainActor salvo lo que se marque.
         .executableTarget(
-            name: "SimpleGit",
-            dependencies: ["SimpleGitCore"],
+            name: "Ramal",
+            dependencies: ["RamalCore"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
-        .testTarget(name: "SimpleGitCoreTests", dependencies: ["SimpleGitCore"]),
+        .testTarget(name: "RamalCoreTests", dependencies: ["RamalCore"]),
     ]
 )
